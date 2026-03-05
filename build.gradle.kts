@@ -5,8 +5,12 @@ plugins {
 
 val libVersion: String by project
 val minecraftVersion: String by project
+val versionSuffix: String = findProperty("versionSuffix")?.toString() ?: ""
 
-version = "$libVersion+mc$minecraftVersion"
+// No suffix  → "1.0.0+mc1.21.1"          (stable release, tagged publish)
+// -SNAPSHOT  → "1.0.0-SNAPSHOT+mc1.21.1"  (CI snapshot, every master push)
+version = if (versionSuffix.isNotEmpty()) "$libVersion-$versionSuffix+mc$minecraftVersion"
+          else "$libVersion+mc$minecraftVersion"
 group = "com.rhett.rhettjs"
 
 repositories {
@@ -56,6 +60,10 @@ tasks.remapJar {
 tasks.jar {
     archiveBaseName.set("rjs-large-structure")
     archiveClassifier.set("")
+}
+
+tasks.named<Jar>("sourcesJar") {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
 
 tasks.javadoc {
