@@ -233,13 +233,8 @@ public final class StructureNbt {
 
     // ---- Capture / Place (delegates to WorldOperations) ----
 
-    /** Capture a region and save it as a named structure (default options). */
-    public CompletableFuture<Void> capture(int[] pos1, int[] pos2, String name, String dimension) {
-        return capture(pos1, pos2, name, dimension, CaptureOptions.defaults());
-    }
-
     /** Capture a region and save it as a named structure. */
-    public CompletableFuture<Void> capture(int[] pos1, int[] pos2, String name, String dimension, CaptureOptions opts) {
+    public CompletableFuture<Void> capture(int[] pos1, int[] pos2, String name, String dimension) {
         String[] parsed = StructurePaths.parseStructureName(name);
         StructurePaths.validateStructureName(parsed[1]);
         backup.backup(parsed[0], parsed[1]);
@@ -265,13 +260,6 @@ public final class StructureNbt {
             for (var block : data.blocks()) counts.merge(block.name(), 1, Integer::sum);
             return counts;
         });
-    }
-
-    /** Unique mod namespaces present in the structure. */
-    public CompletableFuture<List<String>> blocksNamespaces(String name) {
-        return load(name).thenApply(data -> data.blocks().stream()
-                .map(b -> b.name().contains(":") ? b.name().substring(0, b.name().indexOf(':')) : b.name())
-                .distinct().sorted().toList());
     }
 
     /** Replace block IDs in a structure file (with automatic backup). */

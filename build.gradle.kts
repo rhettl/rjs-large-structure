@@ -20,6 +20,13 @@ dependencies {
     minecraft("com.mojang:minecraft:$minecraftVersion")
     mappings(loom.officialMojangMappings())
     // No Fabric API, no NeoForge API, no Architectury runtime — vanilla MC only.
+
+    testImplementation("org.junit.jupiter:junit-jupiter-api:5.10.0")
+    testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:5.10.0")
+}
+
+tasks.test {
+    useJUnitPlatform()
 }
 
 java {
@@ -32,6 +39,9 @@ java {
 sourceSets {
     main {
         java.srcDirs("src/main/java")
+    }
+    test {
+        java.srcDirs("src/test/java")
     }
 }
 
@@ -46,6 +56,16 @@ tasks.remapJar {
 tasks.jar {
     archiveBaseName.set("rjs-large-structure")
     archiveClassifier.set("")
+}
+
+tasks.javadoc {
+    destinationDir = file("javadocs")
+    (options as StandardJavadocDocletOptions).apply {
+        windowTitle = "rjs-large-structure ${project.version}"
+        docTitle = "rjs-large-structure ${project.version}"
+        links("https://docs.oracle.com/en/java/javase/21/docs/api/")
+        addStringOption("Xdoclint:none", "-quiet")
+    }
 }
 
 publishing {

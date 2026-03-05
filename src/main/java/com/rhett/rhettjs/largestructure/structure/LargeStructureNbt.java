@@ -286,10 +286,22 @@ public final class LargeStructureNbt {
                 return future;
             }
 
+            // Use load + saveSkipBackup per piece — the whole directory is already backed up above,
+            // so we must not trigger another per-file backup via the public blocksReplace().
             List<CompletableFuture<Void>> futs = pieceNames.stream()
-                    .map(pn -> structureNbt.blocksReplace(
-                            namespace + ":" + StructurePaths.RJS_LARGE_SUBDIR + "/" + baseName + "/" + pn,
-                            replacements))
+                    .map(pn -> {
+                        String pieceName = namespace + ":" + StructurePaths.RJS_LARGE_SUBDIR + "/" + baseName + "/" + pn;
+                        return structureNbt.load(pieceName).thenCompose(data -> {
+                            List<StructureBlock> newBlocks = data.blocks().stream()
+                                    .map(b -> {
+                                        String newName = replacements.getOrDefault(b.name(), b.name());
+                                        if (newName.equals(b.name())) return b;
+                                        return new StructureBlock(b.x(), b.y(), b.z(), newName, b.properties(), b.blockEntityData());
+                                    })
+                                    .toList();
+                            return structureNbt.saveSkipBackup(pieceName, data.withBlocks(newBlocks));
+                        });
+                    })
                     .toList();
 
             CompletableFuture.allOf(futs.toArray(new CompletableFuture[0]))
